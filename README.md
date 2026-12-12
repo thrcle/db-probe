@@ -79,4 +79,8 @@ The database files are opened read-only.
 ## Status
 
 Hint building, prompt, generation, scoring and the four baselines ([baselines/](baselines/README.md)) are
-included. No license has been chosen.
+included.
+
+## License
+
+[Apache License 2.0](LICENSE). The upstream projects and datasets keep their own licenses.
