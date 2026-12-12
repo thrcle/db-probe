@@ -17,11 +17,13 @@ It needs an embedding model only; no LLM is called to build the hint.
 
 Text columns are the columns typed `text` in a Spider/BIRD style `tables.json`.
 
-## Use
+## Install
 
 ```bash
 pip install -r requirements.txt
 ```
+
+## Build a hint
 
 ```bash
 python -m dbprobe --db superhero.sqlite --tables dev_tables.json --db-id superhero --question "How many superheroes with blonde hair are there?"
@@ -35,17 +37,39 @@ index = probe.build_index("my.sqlite", schema)   # one entry of tables.json
 hint = probe.hint(index, "How many superheroes with blonde hair are there?")
 ```
 
-## Agreement with the experiments
+## Results
 
-Hints rebuilt with this code were compared with the hints stored from the paper's experiment:
+Recompute the table from the stored per-question outcomes (no model or database needed):
 
-| Dataset | Questions | Identical |
-|---|---:|---:|
-| BIRD dev | 1,534 | 1,534 |
-| KaggleDBQA test | 185 | 185 |
+```bash
+python scripts/table2.py
+```
 
-Checked on an RTX 5080 (fp16). On other hardware, embedding rounding may change the order of close values.
-`scripts/compare_hints.py` runs this comparison; the reference hints are not part of this repository.
+Execute the stored SQL again against the databases:
+
+```bash
+python scripts/rescore.py --dataset bird_dev --gold dev.json --db-dir dev_databases
+```
+
+Generate new SQL (Qwen3-14B-AWQ on a local vLLM server, or gpt-6-luna with `OPENAI_API_KEY`):
+
+```bash
+python scripts/generate.py --model qwen --condition db-probe --questions dev.json --tables dev_tables.json --db-dir dev_databases --out results/run.jsonl
+```
+
+For KaggleDBQA, build its `tables.json` first with `scripts/make_kaggle_tables.py`.
+
+### About the stored results
+
+- `results/predictions/<model>__<dataset>__<condition>.jsonl`: question id, database, predicted SQL, EX, execution status.
+- Baseline rows (DBDescGen, M-Schema, ROWS3, CodeS) are reimplementations with the same generator and prompt,
+  not numbers reported by the original authors.
+- Each cell is a **single run**. The hosted model's answers vary between runs, so a new generation will not
+  match exactly. For Kaggle / Luna the paper also reports a three-run average.
+- EX compares result rows after trimming and lower-casing values; row order counts only when the gold SQL
+  has ORDER BY, and duplicate rows count. This differs from the official BIRD evaluation.
+- The "evidence" condition on KaggleDBQA (database documentation) was limited to 1,000 tokens, which cut
+  34 of 185 questions.
 
 ## Data
 
@@ -54,4 +78,5 @@ The database files are opened read-only.
 
 ## Status
 
-Core method only. SQL generation, evaluation and baseline code are not included yet. No license has been chosen.
+Hint building, prompt, generation and scoring are included. Code that builds the baseline inputs
+(DBDescGen, M-Schema, ROWS3, CodeS) is not included yet. No license has been chosen.
