@@ -1,0 +1,308 @@
+{
+ "bird_dev": {
+  "california_schools": {
+   "tables": [
+    "schools",
+    "satscores",
+    "frpm"
+   ],
+   "foreign_keys": [
+    "satscores.cds=schools.CDSCode",
+    "frpm.CDSCode=schools.CDSCode"
+   ]
+  },
+  "financial": {
+   "tables": [
+    "client",
+    "account",
+    "card",
+    "loan",
+    "district",
+    "order",
+    "disp",
+    "trans"
+   ],
+   "foreign_keys": [
+    "client.district_id=district.district_id",
+    "account.district_id=district.district_id",
+    "card.disp_id=disp.disp_id",
+    "loan.account_id=account.account_id",
+    "order.account_id=account.account_id",
+    "disp.account_id=account.account_id",
+    "disp.client_id=client.client_id",
+    "trans.account_id=account.account_id"
+   ]
+  },
+  "toxicology": {
+   "tables": [
+    "molecule",
+    "atom",
+    "bond",
+    "connected"
+   ],
+   "foreign_keys": [
+    "atom.molecule_id=molecule.molecule_id",
+    "bond.molecule_id=molecule.molecule_id",
+    "connected.bond_id=bond.bond_id",
+    "connected.atom_id2=atom.atom_id",
+    "connected.atom_id=atom.atom_id"
+   ]
+  },
+  "card_games": {
+   "tables": [
+    "sets",
+    "foreign_data",
+    "rulings",
+    "legalities",
+    "cards",
+    "set_translations"
+   ],
+   "foreign_keys": [
+    "foreign_data.uuid=cards.uuid",
+    "rulings.uuid=cards.uuid",
+    "legalities.uuid=cards.uuid",
+    "set_translations.setCode=sets.code"
+   ]
+  },
+  "codebase_community": {
+   "tables": [
+    "comments",
+    "posts",
+    "postHistory",
+    "votes",
+    "postLinks",
+    "badges",
+    "users",
+    "tags"
+   ],
+   "foreign_keys": [
+    "comments.PostId=posts.Id",
+    "comments.UserId=users.Id",
+    "posts.LastEditorUserId=users.Id",
+    "posts.OwnerUserId=users.Id",
+    "posts.ParentId=posts.Id",
+    "postHistory.PostId=posts.Id",
+    "postHistory.UserId=users.Id",
+    "votes.PostId=posts.Id",
+    "votes.UserId=users.Id",
+    "postLinks.PostId=posts.Id",
+    "postLinks.RelatedPostId=posts.Id",
+    "badges.UserId=users.Id",
+    "tags.ExcerptPostId=posts.Id"
+   ]
+  },
+  "superhero": {
+   "tables": [
+    "hero_attribute",
+    "race",
+    "colour",
+    "superpower",
+    "superhero",
+    "gender",
+    "attribute",
+    "alignment",
+    "hero_power",
+    "publisher"
+   ],
+   "foreign_keys": [
+    "hero_attribute.attribute_id=attribute.id",
+    "hero_attribute.hero_id=superhero.id",
+    "superhero.alignment_id=alignment.id",
+    "superhero.eye_colour_id=colour.id",
+    "superhero.gender_id=gender.id",
+    "superhero.hair_colour_id=colour.id",
+    "superhero.publisher_id=publisher.id",
+    "superhero.race_id=race.id",
+    "superhero.skin_colour_id=colour.id",
+    "hero_power.hero_id=superhero.id",
+    "hero_power.power_id=superpower.id"
+   ]
+  },
+  "formula_1": {
+   "tables": [
+    "status",
+    "lapTimes",
+    "qualifying",
+    "races",
+    "seasons",
+    "constructorResults",
+    "results",
+    "pitStops",
+    "constructorStandings",
+    "constructors",
+    "circuits",
+    "driverStandings",
+    "drivers"
+   ],
+   "foreign_keys": [
+    "lapTimes.raceId=races.raceId",
+    "lapTimes.driverId=drivers.driverId",
+    "qualifying.raceId=races.raceId",
+    "qualifying.driverId=drivers.driverId",
+    "qualifying.constructorId=constructors.constructorId",
+    "races.year=seasons.year",
+    "races.circuitId=circuits.circuitId",
+    "constructorResults.raceId=races.raceId",
+    "constructorResults.constructorId=constructors.constructorId",
+    "results.raceId=races.raceId",
+    "results.driverId=drivers.driverId",
+    "results.constructorId=constructors.constructorId",
+    "results.statusId=status.statusId",
+    "pitStops.raceId=races.raceId",
+    "pitStops.driverId=drivers.driverId",
+    "constructorStandings.raceId=races.raceId",
+    "constructorStandings.constructorId=constructors.constructorId",
+    "driverStandings.raceId=races.raceId",
+    "driverStandings.driverId=drivers.driverId"
+   ]
+  },
+  "european_football_2": {
+   "tables": [
+    "Team",
+    "League",
+    "Player_Attributes",
+    "Team_Attributes",
+    "Match",
+    "Player",
+    "Country"
+   ],
+   "foreign_keys": [
+    "League.country_id=country.id",
+    "Player_Attributes.player_api_id=Player.player_api_id",
+    "Player_Attributes.player_fifa_api_id=Player.player_fifa_api_id",
+    "Team_Attributes.team_api_id=Team.team_api_id",
+    "Team_Attributes.team_fifa_api_id=Team.team_fifa_api_id",
+    "Match.away_player_11=Player.player_api_id",
+    "Match.away_player_10=Player.player_api_id",
+    "Match.away_player_9=Player.player_api_id",
+    "Match.away_player_8=Player.player_api_id",
+    "Match.away_player_7=Player.player_api_id",
+    "Match.away_player_6=Player.player_api_id",
+    "Match.away_player_5=Player.player_api_id",
+    "Match.away_player_4=Player.player_api_id",
+    "Match.away_player_3=Player.player_api_id",
+    "Match.away_player_2=Player.player_api_id",
+    "Match.away_player_1=Player.player_api_id",
+    "Match.home_player_11=Player.player_api_id",
+    "Match.home_player_10=Player.player_api_id",
+    "Match.home_player_9=Player.player_api_id",
+    "Match.home_player_8=Player.player_api_id",
+    "Match.home_player_7=Player.player_api_id",
+    "Match.home_player_6=Player.player_api_id",
+    "Match.home_player_5=Player.player_api_id",
+    "Match.home_player_4=Player.player_api_id",
+    "Match.home_player_3=Player.player_api_id",
+    "Match.home_player_2=Player.player_api_id",
+    "Match.home_player_1=Player.player_api_id",
+    "Match.away_team_api_id=Team.team_api_id",
+    "Match.home_team_api_id=Team.team_api_id",
+    "Match.league_id=League.id",
+    "Match.country_id=Country.id"
+   ]
+  },
+  "thrombosis_prediction": {
+   "tables": [
+    "Examination",
+    "Laboratory",
+    "Patient"
+   ],
+   "foreign_keys": [
+    "Examination.ID=Patient.ID",
+    "Laboratory.ID=Patient.ID"
+   ]
+  },
+  "student_club": {
+   "tables": [
+    "member",
+    "event",
+    "income",
+    "budget",
+    "major",
+    "expense",
+    "zip_code",
+    "attendance"
+   ],
+   "foreign_keys": [
+    "member.link_to_major=major.major_id",
+    "member.zip=zip_code.zip_code",
+    "income.link_to_member=member.member_id",
+    "budget.link_to_event=event.event_id",
+    "expense.link_to_budget=budget.budget_id",
+    "expense.link_to_member=member.member_id",
+    "attendance.link_to_event=event.event_id",
+    "attendance.link_to_member=member.member_id"
+   ]
+  },
+  "debit_card_specializing": {
+   "tables": [
+    "customers",
+    "transactions_1k",
+    "products",
+    "yearmonth",
+    "gasstations"
+   ],
+   "foreign_keys": [
+    "yearmonth.CustomerID=customers.CustomerID"
+   ]
+  }
+ },
+ "kaggledbqa": {
+  "GeoNuclearData": {
+   "tables": [
+    "nuclear_power_plants"
+   ],
+   "foreign_keys": []
+  },
+  "GreaterManchesterCrime": {
+   "tables": [
+    "GreaterManchesterCrime"
+   ],
+   "foreign_keys": []
+  },
+  "Pesticide": {
+   "tables": [
+    "sampledata15",
+    "resultsdata15"
+   ],
+   "foreign_keys": []
+  },
+  "StudentMathScore": {
+   "tables": [
+    "FINREV_FED_KEY_17",
+    "NDECoreExcel_Math_Grade8",
+    "FINREV_FED_17"
+   ],
+   "foreign_keys": []
+  },
+  "TheHistoryofBaseball": {
+   "tables": [
+    "hall_of_fame",
+    "player_award",
+    "player_award_vote",
+    "player",
+    "salary"
+   ],
+   "foreign_keys": []
+  },
+  "USWildFires": {
+   "tables": [
+    "Fires"
+   ],
+   "foreign_keys": []
+  },
+  "WhatCDHipHop": {
+   "tables": [
+    "torrents",
+    "tags"
+   ],
+   "foreign_keys": []
+  },
+  "WorldSoccerDataBase": {
+   "tables": [
+    "betfront",
+    "football_data"
+   ],
+   "foreign_keys": []
+  }
+ }
+}

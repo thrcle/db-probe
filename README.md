@@ -78,5 +78,5 @@ The database files are opened read-only.
 
 ## Status
 
-Hint building, prompt, generation and scoring are included. Code that builds the baseline inputs
-(DBDescGen, M-Schema, ROWS3, CodeS) is not included yet. No license has been chosen.
+Hint building, prompt, generation, scoring and the four baselines ([baselines/](baselines/README.md)) are
+included. No license has been chosen.

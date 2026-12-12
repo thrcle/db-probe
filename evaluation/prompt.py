@@ -5,7 +5,9 @@ SYSTEM = ("You are an expert SQLite analyst. Write one SQLite query that answers
           "Return only the SQL in a ```sql block.")
 
 
-def build_messages(schema: dict, question: str, hint: str = "") -> list[dict]:
+def build_messages(schema: dict | str, question: str, hint: str = "") -> list[dict]:
+    """`schema` is a tables.json entry, or ready schema text such as M-Schema."""
+    schema_text = schema if isinstance(schema, str) else serialize(schema)
     block = f"Hints:\n{hint}\n\n" if hint else ""
-    user = f"Database schema:\n{serialize(schema)}\n\n{block}Question: {question}"
+    user = f"Database schema:\n{schema_text}\n\n{block}Question: {question}"
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]

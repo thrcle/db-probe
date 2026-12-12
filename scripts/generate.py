@@ -1,4 +1,8 @@
-"""Generate and score SQL with the DB-Probe hint or with the schema only."""
+"""Generate and score SQL.
+
+Conditions: ddl, db-probe, hints (a hint file from a baseline or scripts/build_hints.py),
+schema (a schema-text file from baselines.mschema, used instead of the DDL).
+"""
 import argparse
 import json
 import sys
@@ -14,7 +18,8 @@ from evaluation.sql import extract_sql, run_query, same_result  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=["qwen", "luna"])
-    ap.add_argument("--condition", required=True, choices=["ddl", "db-probe"])
+    ap.add_argument("--condition", required=True, choices=["ddl", "db-probe", "hints", "schema"])
+    ap.add_argument("--file", help="{question id: text}, required for hints and schema")
     ap.add_argument("--questions", required=True, help='[{"question_id", "db_id", "question", "SQL"}] (BIRD dev.json)')
     ap.add_argument("--tables", required=True)
     ap.add_argument("--db-dir", required=True)
@@ -24,6 +29,9 @@ def main():
     out = Path(a.out)
     if out.exists():
         sys.exit(f"{out} exists; results are never overwritten")
+    if a.condition in ("hints", "schema") and not a.file:
+        sys.exit("--file is required for this condition")
+    texts = json.loads(Path(a.file).read_text()) if a.file else {}
     questions = json.loads(Path(a.questions).read_text())
     questions = questions[: a.limit] if a.limit else questions
     schemas = {t["db_id"]: t for t in json.loads(Path(a.tables).read_text())}
@@ -36,7 +44,10 @@ def main():
                 if db not in indexes:
                     indexes[db] = probe.build_index(path, schemas[db])
                 hint = probe.hint(indexes[db], q["question"])
-            sql = extract_sql(generate(build_messages(schemas[db], q["question"], hint), a.model))
+            elif a.condition == "hints":
+                hint = texts[str(q["question_id"])]
+            schema = texts[str(q["question_id"])] if a.condition == "schema" else schemas[db]
+            sql = extract_sql(generate(build_messages(schema, q["question"], hint), a.model))
             ex = 0
             if sql:
                 gold_status, gold_rows = run_query(path, q["SQL"])

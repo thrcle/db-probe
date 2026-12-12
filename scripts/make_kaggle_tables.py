@@ -44,6 +44,8 @@ def main():
     ap.add_argument("--kaggle-tables", required=True, help="KaggleDBQA_tables.json")
     ap.add_argument("--db-dir", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--examples", help="the repository's examples/ directory")
+    ap.add_argument("--questions-out", help="also write the questions in BIRD dev.json form")
     a = ap.parse_args()
     meta = {t["db_id"]: t for t in json.loads(Path(a.kaggle_tables).read_text())}
     out = []
@@ -56,6 +58,14 @@ def main():
                     "column_types": types, "primary_keys": t["primary_keys"], "foreign_keys": t["foreign_keys"]})
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(f"{len(out)} databases -> {a.out}")
+    if a.examples and a.questions_out:
+        questions = []
+        for t in out:     # question ids: databases by name, then file order
+            for x in json.loads((Path(a.examples) / f"{t['db_id']}_test.json").read_text()):
+                questions.append({"question_id": len(questions), "db_id": t["db_id"],
+                                  "question": x["question"], "SQL": x["query"]})
+        Path(a.questions_out).write_text(json.dumps(questions, ensure_ascii=False, indent=1))
+        print(f"{len(questions)} questions -> {a.questions_out}")
 
 
 if __name__ == "__main__":
