@@ -2,3 +2,6 @@ numpy>=2.0
 scipy>=1.15
 torch>=2.5
 sentence-transformers>=3.0
+openai>=1.0
+huggingface_hub>=0.24
+tokenizers>=0.19

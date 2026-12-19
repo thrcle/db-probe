@@ -19,6 +19,8 @@ Text columns are the columns typed `text` in a Spider/BIRD style `tables.json`.
 
 ## Install
 
+Python 3.10 or newer. The first run downloads `BAAI/bge-large-en-v1.5` from Hugging Face.
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -70,6 +72,18 @@ For KaggleDBQA, build its `tables.json` first with `scripts/make_kaggle_tables.p
   has ORDER BY, and duplicate rows count. This differs from the official BIRD evaluation.
 - The "evidence" condition on KaggleDBQA (database documentation) was limited to 1,000 tokens, which cut
   34 of 185 questions.
+
+## Limitations
+
+- **English only.** Trigram matching keeps only `a-z0-9` (`dbprobe/score.py`), so non-ASCII text such as
+  Korean or accented letters gets a Jaccard score of 0, and the embedding model is the English `bge-large-en-v1.5`.
+- **Truncated index.** Each column indexes at most 10,000 distinct values, most frequent first. For columns
+  where most values occur once, which values are kept is not defined, so the right literal can be missing.
+- **Hardware.** Embeddings are fp16 on GPU and fp32 on CPU, so near-ties can rank differently between
+  machines. `scripts/compare_hints.py` compares hints built in two environments.
+- **Small samples.** KaggleDBQA has 185 questions, so differences of a few points are within noise.
+  Results are single runs; confidence intervals resample questions only and are not corrected for the
+  number of comparisons.
 
 ## Data
 

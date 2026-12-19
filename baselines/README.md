@@ -1,7 +1,9 @@
 # Baselines
 
 Four existing methods, reimplemented as in the paper: the SQL generator and the prompt stay the same and
-only the database information changes. Hints are given without a length limit.
+only the database information changes. No overall length cap is applied to a hint, but individual
+parts are shortened: DBDescGen keeps the first sentence of each table description (at most 40 Qwen tokens)
+and at most 25 words per column description (`dbdescgen_hint.py`).
 
 | Method | What goes into the prompt | Code here | Upstream (not included) |
 |---|---|---|---|
