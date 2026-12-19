@@ -102,6 +102,7 @@ The code that produced the paper's results is tagged `v1.0-ksc2026`; later commi
   Korean or accented letters gets a Jaccard score of 0, and the embedding model is the English `bge-large-en-v1.5`.
 - **Truncated index.** Each column indexes at most 10,000 distinct values, most frequent first. For columns
   where most values occur once, which values are kept is not defined, so the right literal can be missing.
+  Building an index warns about every column that was cut, and `index.truncated` lists them.
 - **Hardware.** Embeddings are fp16 on GPU and fp32 on CPU, so near-ties can rank differently between
   machines. `scripts/compare_hints.py` compares hints built in two environments.
 - **Small samples.** KaggleDBQA has 185 questions, so differences of a few points are within noise.
@@ -115,8 +116,10 @@ The database files are opened read-only.
 
 ## Status
 
-Hint building, prompt, generation, scoring and the four baselines ([baselines/](baselines/README.md)) are
-included.
+This is the implementation behind the paper, released so that its results can be reproduced and the method
+tried on other databases. It is not an actively developed project: issues and pull requests are welcome, but
+answers may be slow. Hint building, prompt, generation, scoring and the four baselines
+([baselines/](baselines/README.md)) are included.
 
 ## License
 

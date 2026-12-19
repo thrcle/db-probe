@@ -1,6 +1,7 @@
 """Value index over the text columns of a SQLite database."""
 import sqlite3
 import threading
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -33,34 +34,41 @@ def text_columns(schema: dict) -> list[tuple[str, str]]:
 
 
 def _column_values(con, table, column):
+    """([(value, count)], truncated): most frequent first; `truncated` if the column had more than MAX_VALUES."""
     sql = (f"SELECT {quote(column)}, COUNT(*) n FROM {quote(table)} "
            f"WHERE {quote(column)} IS NOT NULL GROUP BY {quote(column)} ORDER BY n DESC LIMIT {MAX_VALUES + 1}")
     timer = threading.Timer(QUERY_TIMEOUT, con.interrupt)
     timer.start()
     try:
-        rows = con.execute(sql).fetchall()[:MAX_VALUES]
+        fetched = con.execute(sql).fetchall()
     except sqlite3.OperationalError:
-        return []
+        return [], False
     finally:
         timer.cancel()
+    rows = fetched[:MAX_VALUES]
     seen, out = set(), []
     for value, count in sorted(rows, key=lambda r: (-r[1], str(r[0]))):
         text = str(value).strip()
         if text and text not in seen:
             seen.add(text)
             out.append((text, count))
-    return out
+    return out, len(fetched) > MAX_VALUES
 
 
 class ValueIndex:
     """Distinct values, frequencies, character trigrams and embeddings for one database."""
 
     def __init__(self, db_path, columns, encoder):
-        values, owner, freq, used = [], [], [], []
+        values, owner, freq, used, truncated = [], [], [], [], []
         con = open_readonly(db_path)
         try:
             for table, column in columns:
-                rows = _column_values(con, table, column)
+                rows, was_cut = _column_values(con, table, column)
+                if was_cut:
+                    truncated.append((table, column))
+                    warnings.warn(f"{table}.{column} has more than {MAX_VALUES} distinct values; only the "
+                                  f"{MAX_VALUES} most frequent were indexed, so the value you need may be missing",
+                                  stacklevel=3)
                 if not rows:
                     continue
                 for text, count in rows:
@@ -72,6 +80,7 @@ class ValueIndex:
             con.close()
 
         self.columns = used
+        self.truncated = truncated   # columns whose value list was cut at MAX_VALUES
         self.values = values
         self.freq = np.array(freq, dtype=np.float64)
         self.start = np.searchsorted(np.array(owner, dtype=np.int32), np.arange(len(used) + 1))
