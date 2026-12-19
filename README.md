@@ -61,6 +61,28 @@ python scripts/generate.py --model qwen --condition db-probe --questions dev.jso
 
 For KaggleDBQA, build its `tables.json` first with `scripts/make_kaggle_tables.py`.
 
+### Reproducing the paper
+
+The paper is the KSC 2026 short paper (Korean), final review version v13. Its numbers map to this repository as follows.
+
+| In the paper | How to reproduce | Needs |
+|---|---|---|
+| Table 2 (EX of every method, 4 settings) | `python scripts/table2.py`, first table | stored predictions only |
+| Section 5.2 differences and 95% intervals (paired bootstrap, 10,000 resamples, seed 20261026) | `python scripts/table2.py`, second table | stored predictions only |
+| The stored EX values themselves | `python scripts/rescore.py` (see above) | BIRD dev and KaggleDBQA data |
+| Baseline hints identical to the ones used | the "Agreement with the experiments" table in [baselines/README.md](baselines/README.md) | the upstream repositories |
+| A hint built from your own database | `python -m dbprobe ...` (see above) | the bge-large-en-v1.5 model |
+
+`table2.py` prints Table 2 exactly as it appears in the paper (e.g. DB-Probe 37.1 / 45.5 / 27.0 / 44.9).
+
+Not reproduced from this repository:
+
+- The pre-analysis in Section 3 (Table 1) and the train-set experiments in Sections 4 and 5.2 (candidate selection, number of candidates) were run in a separate research workspace and are not included.
+- Each cell is a single generation run. For KaggleDBQA with gpt-6-luna the paper reports a three-run average in the text, so the single-run difference printed by `table2.py` (for example DB-Probe minus DDL on Kaggle Luna) differs from the number in Section 5.2.
+- A new generation run will not match the stored predictions exactly (see below).
+
+The code that produced the paper's results is tagged `v1.0-ksc2026`; later commits change documentation and packaging, not results.
+
 ### About the stored results
 
 - `results/predictions/<model>__<dataset>__<condition>.jsonl`: question id, database, predicted SQL, EX, execution status.
