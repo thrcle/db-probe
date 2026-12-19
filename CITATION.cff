@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use DB-Probe, please cite the paper."
+title: "DB-Probe: Database Exploration-Based Hint Generation for Text-to-SQL"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/thrcle/db-probe"
+authors:
+  - family-names: Sim
+    given-names: SeWon
+  - family-names: Kang
+    given-names: SeongKu
+# Paper: "Database Exploration-Based Hint Generation for Improving Text-to-SQL", KSC 2026.

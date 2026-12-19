@@ -27,7 +27,10 @@ def extract_sql(reply: str) -> str | None:
 
 def run_query(db_path, sql: str, timeout: float = TIMEOUT):
     """Returns (status, rows) with status "ok", "error" or "timeout"."""
-    con = sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro&immutable=1", uri=True)
+    try:
+        con = sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro&immutable=1", uri=True)
+    except sqlite3.Error:
+        return "error", None
     con.text_factory = lambda b: b.decode(errors="ignore")
     timer = threading.Timer(timeout, con.interrupt)
     timer.start()

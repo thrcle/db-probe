@@ -25,19 +25,33 @@ def main():
     ap.add_argument("--db-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--resume", action="store_true",
+                    help="continue an unfinished --out file: questions already in it are skipped, the rest are appended")
     a = ap.parse_args()
     out = Path(a.out)
-    if out.exists():
-        sys.exit(f"{out} exists; results are never overwritten")
+    if out.exists() and not a.resume:
+        sys.exit(f"{out} exists; results are never overwritten (use --resume to continue an unfinished run)")
     if a.condition in ("hints", "schema") and not a.file:
         sys.exit("--file is required for this condition")
     texts = json.loads(Path(a.file).read_text()) if a.file else {}
     questions = json.loads(Path(a.questions).read_text())
     questions = questions[: a.limit] if a.limit else questions
     schemas = {t["db_id"]: t for t in json.loads(Path(a.tables).read_text())}
+    missing = sorted({q["db_id"] for q in questions
+                      if not (Path(a.db_dir) / q["db_id"] / f"{q['db_id']}.sqlite").is_file()})
+    if missing:
+        sys.exit(f"no SQLite file under --db-dir for: {', '.join(missing)}")
+    done = set()
+    if a.resume and out.exists():
+        try:
+            done = {json.loads(line)["qid"] for line in out.read_text().splitlines()}
+        except (ValueError, KeyError):
+            sys.exit(f"{out} has a line that is not a result record; check the end of the file before resuming")
     probe, indexes = DBProbe(), {}
-    with out.open("x") as f:
+    with out.open("a" if a.resume else "x") as f:
         for q in questions:
+            if q["question_id"] in done:
+                continue
             db, hint = q["db_id"], ""
             path = Path(a.db_dir) / db / f"{db}.sqlite"
             if a.condition == "db-probe":

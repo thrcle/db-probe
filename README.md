@@ -22,7 +22,8 @@ Text columns are the columns typed `text` in a Spider/BIRD style `tables.json`.
 Python 3.10 or newer. The first run downloads `BAAI/bge-large-en-v1.5` from Hugging Face.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt     # everything, including the experiment scripts
+pip install .                         # or only the library and the `dbprobe` command
 ```
 
 ## Build a hint

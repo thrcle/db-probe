@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "db-probe"
+version = "1.0.0"
+description = "Database exploration-based hint generation for Text-to-SQL"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.15",
+    "torch>=2.5",
+    "sentence-transformers>=3.0",
+]
+
+[project.optional-dependencies]
+# SQL generation and baselines (scripts/ and baselines/); not needed to build hints.
+experiments = ["openai>=1.0", "huggingface_hub>=0.24", "tokenizers>=0.19"]
+
+[project.scripts]
+dbprobe = "dbprobe.__main__:main"
+
+[tool.setuptools]
+packages = ["dbprobe"]

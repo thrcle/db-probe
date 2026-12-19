@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import time
 import types
 from pathlib import Path
 
@@ -69,7 +70,10 @@ def main():
     import call_llamaindex_llm
     import schema_engine
     from sqlalchemy import create_engine
-    call_llamaindex_llm.time = types.SimpleNamespace(sleep=lambda s: None)
+    # Skip only the upstream's retry sleeps; every other `time` function keeps working.
+    no_sleep = {name: getattr(time, name) for name in dir(time) if not name.startswith("__")}
+    no_sleep["sleep"] = lambda s: None
+    call_llamaindex_llm.time = types.SimpleNamespace(**no_sleep)
 
     class QuietList(list):
         def __str__(self):

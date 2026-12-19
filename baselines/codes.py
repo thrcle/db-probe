@@ -37,10 +37,12 @@ def _build_index(path, index_dir, work):
     source = work / "contents"
     source.mkdir(parents=True)
     (source / "contents.json").write_text(json.dumps(documents, indent=2, ensure_ascii=True))
-    subprocess.run([sys.executable, "-m", "pyserini.index.lucene", "--collection", "JsonCollection",
-                    "--input", str(source), "--index", str(index_dir), "--generator", "DefaultLuceneDocumentGenerator",
-                    "--threads", "16", "--storePositions", "--storeDocvectors", "--storeRaw"],
-                   check=True, capture_output=True)
+    done = subprocess.run([sys.executable, "-m", "pyserini.index.lucene", "--collection", "JsonCollection",
+                           "--input", str(source), "--index", str(index_dir), "--generator", "DefaultLuceneDocumentGenerator",
+                           "--threads", "16", "--storePositions", "--storeDocvectors", "--storeRaw"],
+                          capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit("pyserini indexing failed:\n" + done.stderr[-2000:])
     shutil.rmtree(source)
 
 
